@@ -71,7 +71,7 @@ textarea{width:100%;border:0;border-radius:12px;background:var(--fl);padding:10p
 @media(prefers-reduced-motion:no-preference){#app>*{animation:f .18s ease-out}@keyframes f{from{opacity:0;transform:translateY(4px)}}}
 .auth .nav{display:none}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script></head>
 <body><div id="app"></div>
 <script>
 const $a=document.getElementById('app');
@@ -405,7 +405,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.lb){S.lb=null;
 
 /* ---------- Supabase (storage, auth, files) ---------- */
 /* Paste your own values here. The anon key is public by design; your data is protected by Row Level Security (see supabase-setup.sql). Never paste the service_role key. */
-const SUPABASE_URL='PASTE_YOUR_PROJECT_URL_HERE',SUPABASE_ANON_KEY='PASTE_YOUR_ANON_PUBLIC_KEY_HERE',BUCKET='medvault';
+const SUPABASE_URL='https://fdccobpfnlgosvzxtbin.supabase.co',SUPABASE_ANON_KEY='sb_publishable_S87UyEM9GUaQTF0zYIG4Mg_Pz0-Hs0Z',BUCKET='medvault';
 let sb=null,me=null;const urls={},pend=new Set(),BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 function U(id){if(urls[id])return esc(urls[id]);if(!pend.has(id)){pend.add(id);sb.storage.from(BUCKET).createSignedUrl(me.id+'/'+id,86400).then(r=>{if(r.data&&r.data.signedUrl){urls[id]=r.data.signedUrl;clearTimeout(timers.u);timers.u=setTimeout(render,80)}pend.delete(id)},()=>pend.delete(id))}return BLANK}
 dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);return{status:'saved'}}};
