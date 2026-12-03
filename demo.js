@@ -14,7 +14,7 @@ const D={
  pg_d3:P({kind:'drug',title:'[Drug name]',dx:dx('Anticoagulants','Generic',{q:['Sample question one','Sample question two'],se:['Sample item one','Sample item two'],inv:['Sample item one'],mon:['Sample item one','Sample item two']},[{t:'[Investigation]',to:'pg_d2'}],['Brand A'])}),
  pg_d4:P({kind:'drug',title:'ACE inhibitors',dx:dx('Cardiovascular drugs','',{q:['Sample question one']})}),
  pg_d5:P({kind:'drug',title:'Beta-blockers',dx:dx('Cardiovascular drugs','',{q:['Sample question one']})}),
- pg_d6:P({kind:'lab',title:'Sample test',lab:{cat:'Sample category',u:'unit A',lo:'10',hi:'20',alts:[{u:'unit B',f:'0.5'}],note:'Placeholder values. Replace with your own.'}}),
+ pg_d6:P({kind:'lab',title:'Sample test',lab:{cat:'Sample category',u:'unit A',ranges:[{l:'Normal',lo:'10',hi:'20'},{l:'Abnormal, category 1',lo:'20',hi:'30'},{l:'Abnormal, category 2',lo:'30',hi:''}],alts:[{u:'unit B',f:'0.5'}],note:'Placeholder values. Replace with your own.',src:'Source: [Name] · Population: [Adults] · Lab: [Context]'}}),
  pg_n1:P({kind:'note',title:'Quick Note',updated:now,sections:[sec('n1','Note',['Sample preview of the first line.'])]}),
  pg_n2:P({kind:'note',title:'Handover checklist',updated:now-day,folder:'f1',fu:{on:true,due:new Date(now+2*day).toISOString().slice(0,10),done:false},sections:[sec('n2','Note',['Sample preview of the first line.'])]}),
  pg_n3:P({kind:'note',title:'Questions to ask on rounds',updated:now-3*day,folder:'f1',topic:'pg_d1',sections:[sec('n3','Note',['Sample preview of the first line.'])]}),
