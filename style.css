@@ -1,5 +1,5 @@
-/* MedVault: tokens and components follow the original MedVault web project (Tailwind) one to one. */
-:root{--bg:#f7f6f2;--surface:#fff;--fill:#eceae3;--ink:#1c1f22;--mute:#5b6168;--line:#e3e0d8;--accent:#1e6b73;--accent-soft:#e3eeee;--on-accent:#fff;--warn:#9a5b00;--se:'Newsreader',Georgia,serif;--sn:'Inter',system-ui,sans-serif;color-scheme:light}
+/* Medix: tokens and components follow the original MedVault web project (Tailwind) one to one. */
+:root{--bg:#f7f6f2;--surface:#fff;--fill:#eceae3;--ink:#1c1f22;--mute:#5b6168;--line:#e3e0d8;--accent:#1e6b73;--accent-soft:#e3eeee;--on-accent:#fff;--warn:#9a5b00;--se:'Newsreader',Georgia,serif;--sn:'Inter','Noto Sans Arabic',system-ui,sans-serif;color-scheme:light}
 :root[data-theme=dark]{--bg:#111314;--surface:#1a1d1f;--fill:#25292c;--ink:#eef0f1;--mute:#a0a7ad;--line:#2e3337;--accent:#6fc1c9;--accent-soft:#173137;--on-accent:#0b1a1c;--warn:#f0b255;color-scheme:dark}
 @media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#111314;--surface:#1a1d1f;--fill:#25292c;--ink:#eef0f1;--mute:#a0a7ad;--line:#2e3337;--accent:#6fc1c9;--accent-soft:#173137;--on-accent:#0b1a1c;--warn:#f0b255;color-scheme:dark}}
 *,::before,::after{box-sizing:border-box;border:0 solid var(--line)}
@@ -10,7 +10,7 @@ button,input,textarea,select{font:inherit;color:inherit;margin:0}button{backgrou
 input,textarea{font-size:16px}input[type=search]{-webkit-appearance:none}img{display:block;max-width:100%}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 @keyframes mvf{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes mvs{from{transform:translateX(-12px);opacity:0}to{transform:none;opacity:1}}
-.page{max-width:42rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 20px 128px;animation:mvf .18s ease-out}
+.page{max-width:42rem;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 20px 128px}.page.enter{animation:mvf .18s ease-out}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* header, title */
 .hd{display:flex;height:44px;align-items:center;justify-content:space-between;color:var(--accent)}
@@ -85,3 +85,14 @@ select.in{padding-right:8px}textarea{display:block;width:100%;border-radius:12px
 .tt{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);z-index:60;display:flex;max-width:32rem;margin:0 auto;align-items:center;justify-content:space-between;gap:12px;border-radius:16px;background:var(--ink);padding:12px 16px;color:var(--bg);font-size:15px}
 .tt button{min-height:44px;padding:0 12px;font-weight:600;text-decoration:underline;color:var(--bg)}
 .lbx{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:rgba(0,0,0,.95);color:#fff}.lbx img{max-width:100%;max-height:100%;object-fit:contain}.lbx .hb,.lbx .bk{color:#fff}
+
+/* v3: references, bold key points, tables, bullets, back label, banners, notes editor */
+.bk span{max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec strong,.tb strong,.bl strong{font-weight:600;color:var(--accent)}
+.sec p.bul{position:relative;margin-bottom:6px;padding-inline-start:20px}.sec p.bul::before{content:"";position:absolute;inset-inline-start:4px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.sec .sp{height:8px}
+.tw{overflow-x:auto;margin:4px 0 14px}
+.tb{width:100%;border-collapse:collapse;font-size:13px;line-height:1.45}.tb th{background:var(--accent-soft);color:var(--accent);font-weight:600;text-align:start;padding:7px 8px;border:1px solid var(--line);vertical-align:top}.tb td{padding:7px 8px;border:1px solid var(--line);vertical-align:top;min-width:64px;overflow-wrap:anywhere}.tb tr:nth-child(even) td{background:var(--surface)}
+.errb{margin-top:8px;border-radius:12px;background:var(--surface);border:1px solid var(--warn);color:var(--warn);padding:10px 14px;font-size:14px}.errb button{min-height:36px;margin-left:8px;text-decoration:underline;font-weight:600}
+.nn-b.auto{display:block;width:100%;overflow:hidden}
+textarea,input{text-align:start}

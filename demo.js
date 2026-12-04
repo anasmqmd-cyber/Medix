@@ -23,9 +23,9 @@ const D={
  cfg_main:{k:'cfg',folders:[{id:'f1',n:'Ward Pearls'}]}};
 Object.values(D).forEach(v=>{if(v.k==='page'&&v.kind==='note')v.created=v.updated});
 function qb(){const st={op:'select',eq:null,single:false,row:null},b={};
- b.select=()=>b;b.eq=(c,v)=>{st.eq=v;return b};b.maybeSingle=()=>{st.single=true;return b};b.upsert=r=>{st.op='up';st.row=r;return b};
+ b.select=()=>b;b.eq=(c,v)=>{st.eq=v;return b};b.maybeSingle=()=>{st.single=true;return b};b.upsert=(r,o)=>{st.op='up';st.row=r;st.o=o||{};return b};
  function run(){try{
-  if(st.op==='up'){D[st.row.id]=cp(st.row.data);return{error:null}}
+  if(st.op==='up'){(Array.isArray(st.row)?st.row:[st.row]).forEach(r=>{if(st.o.ignoreDuplicates&&r.id in D)return;D[r.id]=cp(r.data)});return{error:null}}
   if(st.single)return ret(st.eq in D?{data:cp(D[st.eq])}:null);
   return ret(Object.keys(D).map(k=>({id:k,data:cp(D[k])})))}catch(e){return{data:null,error:{message:String(e)}}}}
  b.then=(a,z)=>new Promise(r=>setTimeout(r,LAT)).then(run).then(a,z);return b}
