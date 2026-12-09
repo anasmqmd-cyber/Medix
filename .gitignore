@@ -1,0 +1,9 @@
+# Never commit backups, decrypted dumps, or secrets: this repository is public.
+out/
+restore/
+*.gpg
+*.tar.gz
+*.sql.bak
+.env
+.env.*
+node_modules/

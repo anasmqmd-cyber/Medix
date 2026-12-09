@@ -1,0 +1,99 @@
+name: weekly-backup
+# Keeps the Supabase project active and makes an encrypted backup that is restore-tested in the same run.
+on:
+  schedule:
+    - cron: '17 3 * * 0'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      scratch:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      SRC: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      DST: postgres://postgres:scratch@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets are set
+        run: |
+          for v in SRC SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY BACKUP_PASSPHRASE; do
+            if [ -z "${!v}" ]; then echo "Missing secret for $v"; exit 1; fi
+          done
+
+      - name: Install Postgres 17 client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Dump database (also counts as keep-alive activity)
+        run: |
+          mkdir -p out/storage
+          pg_dump "$SRC" --data-only --no-owner --schema=public -f out/data.sql
+          pg_dump "$SRC" --schema-only --no-owner --schema=public -f out/schema.sql
+          awk '/^COPY public\./{t=$2; sub(/^public\./,"",t); gsub(/"/,"",t); n=0; next}
+               /^\\\.$/{ if(t!=""){print t"|"n; t=""} next }
+               t!=""{n++}' out/data.sql | sort > out/dump-counts.txt
+          echo "tables in dump: $(wc -l < out/dump-counts.txt)"
+          if [ ! -s out/dump-counts.txt ]; then echo "Dump has no tables"; exit 1; fi
+
+      - name: Attachment rows match storage files (source)
+        run: |
+          psql "$SRC" -At -f scripts/check-attachments.sql | tee out/attachments-source.txt
+          grep -qx 'missing_files|0' out/attachments-source.txt
+
+      - name: Back up storage files
+        run: |
+          node scripts/storage.mjs backup out/storage > out/storage-backup.txt
+          psql "$SRC" -At -c "select count(*) || '|' || coalesce(sum((metadata->>'size')::bigint),0) from storage.objects where bucket_id='attachments' and name not like '%.emptyFolderPlaceholder'" > out/storage-source.txt
+          echo "backup: $(cat out/storage-backup.txt)   source: $(cat out/storage-source.txt)   (files|bytes)"
+          diff out/storage-backup.txt out/storage-source.txt
+
+      - name: Restore test into a scratch database
+        run: |
+          psql "$DST" -v ON_ERROR_STOP=1 -q -f supabase/tests/stubs.sql
+          for f in supabase/migrations/*.sql; do psql "$DST" -v ON_ERROR_STOP=1 -q -f "$f"; done
+          (echo "set session_replication_role = replica;"; cat out/data.sql) | psql "$DST" -v ON_ERROR_STOP=1 -q
+          bash scripts/table-counts.sh "$DST" > out/restored-counts.txt
+          diff out/dump-counts.txt out/restored-counts.txt
+          echo "database restore: row counts match"
+          # Register the backed-up files in the scratch database, then check every attachment row has its file.
+          find out/storage -type f -printf '%P|%s\n' | awk -F'|' -v q="'" '{ n=$1; gsub(q, q q, n); printf "insert into storage.objects (bucket_id, name, metadata) values (%sattachments%s, %s%s%s, jsonb_build_object(%ssize%s, %s));\n", q, q, q, n, q, q, q, $2 }' | psql "$DST" -v ON_ERROR_STOP=1 -q
+          psql "$DST" -At -f scripts/check-attachments.sql | tee out/attachments-restored.txt
+          grep -qx 'missing_files|0' out/attachments-restored.txt
+          echo "restore test passed: database rows and files are consistent"
+
+      - name: Encrypt and verify decryption
+        run: |
+          cp -r supabase/migrations out/migrations
+          tar -czf backup.tar.gz -C out .
+          FILE="medix-backup-$(date -u +%F).tar.gz.gpg"
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --symmetric --cipher-algo AES256 -o "$FILE" backup.tar.gz
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 -d "$FILE" | sha256sum | cut -d' ' -f1 > dec.sha
+          sha256sum backup.tar.gz | cut -d' ' -f1 > orig.sha
+          diff dec.sha orig.sha
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
+          echo "encrypted backup created and decrypts correctly"
+          rm -rf out backup.tar.gz dec.sha orig.sha
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: medix-backup
+          path: ${{ env.FILE }}
+          retention-days: 90
+          if-no-files-found: error

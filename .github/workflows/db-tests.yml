@@ -1,0 +1,33 @@
+name: db-tests
+on:
+  push:
+    paths: ['supabase/**', 'scripts/**', '.github/workflows/db-tests.yml']
+  pull_request:
+    paths: ['supabase/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Supabase stand-ins
+        run: psql -v ON_ERROR_STOP=1 -q -f supabase/tests/stubs.sql
+      - name: Apply migrations in order
+        run: for f in supabase/migrations/*.sql; do echo "applying $f"; psql -v ON_ERROR_STOP=1 -q -f "$f"; done
+      - name: RLS and storage isolation tests
+        run: psql -v ON_ERROR_STOP=1 -f supabase/tests/0001_rls_test.sql
