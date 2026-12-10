@@ -1,9 +1,10 @@
 # Never commit backups, decrypted dumps, or secrets: this repository is public.
 out/
 restore/
+dist/
+node_modules/
 *.gpg
 *.tar.gz
 *.sql.bak
 .env
 .env.*
-node_modules/
