@@ -17,6 +17,7 @@ export type SyncStatus = {
 // Runs sync on start, when the device comes back online, when the app is reopened, after local edits, and every minute.
 export class SyncController {
   readonly db: MedixDB;
+  readonly userId: string;
   status: SyncStatus = { state: 'idle', pending: 0, failed: 0, conflicts: 0, lastSyncAt: null, lastError: null, rev: 0 };
   private readonly remote: Remote;
   private listeners = new Set<() => void>();
@@ -26,6 +27,7 @@ export class SyncController {
   private interval: number | undefined;
 
   constructor(userId: string, remote: Remote = supabaseRemote(), db?: MedixDB) {
+    this.userId = userId;
     this.db = db ?? getDb(userId);
     this.remote = remote;
   }

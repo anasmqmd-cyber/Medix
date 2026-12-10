@@ -17,3 +17,18 @@ describe('parseRoute', () => {
     expect(parseRoute('#/inbox/123')).toBe('inbox');
   });
 });
+
+import { parseRouteId } from './router';
+
+describe('parseRouteId', () => {
+  const id = '3f2b8c1e-5a4d-4b9e-8f10-0123456789ab';
+  it('reads a uuid after the route name', () => {
+    expect(parseRouteId(`#/capture/${id}`)).toBe(id);
+    expect(parseRouteId(`#/capture/${id.toUpperCase()}`)).toBe(id);
+  });
+  it('ignores missing or invalid ids', () => {
+    expect(parseRouteId('#/capture')).toBeNull();
+    expect(parseRouteId('#/capture/not-an-id')).toBeNull();
+    expect(parseRouteId('')).toBeNull();
+  });
+});

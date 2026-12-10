@@ -19,6 +19,10 @@ const extra: Partial<Record<SyncTable, string>> = {
 export class MedixDB extends Dexie {
   declare topics: Table<Row, string>;
   declare conflicts: Table<Row, string>;
+  declare captures: Table<Row, string>;
+  declare specialties: Table<Row, string>;
+  declare sources: Table<Row, string>;
+  declare aliases: Table<Row, string>;
   declare outbox: Table<OutboxEntry, number>;
   declare meta: Table<{ key: string; value: unknown }, string>;
 

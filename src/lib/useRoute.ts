@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react';
-import { parseRoute, type Route } from './router';
+import { parseRoute, parseRouteId, type Route } from './router';
 
-export function useRoute(): Route {
-  const [route, setRoute] = useState<Route>(() => parseRoute(window.location.hash));
+export function useRoute(): { route: Route; id: string | null } {
+  const read = () => ({ route: parseRoute(window.location.hash), id: parseRouteId(window.location.hash) });
+  const [state, setState] = useState(read);
   useEffect(() => {
-    const onChange = () => setRoute(parseRoute(window.location.hash));
+    const onChange = () => setState(read());
     window.addEventListener('hashchange', onChange);
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
-  return route;
+  return state;
 }
