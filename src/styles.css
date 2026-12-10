@@ -106,3 +106,7 @@ input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid 
   .top { padding-inline: 24px; }
   .content { padding-inline: 24px; }
 }
+
+.stack > * + * { margin-top: 8px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.small { font-size: 14px; }

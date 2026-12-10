@@ -5,6 +5,7 @@ import { useSession } from './lib/useSession';
 import { Capture } from './screens/Capture';
 import { Home } from './screens/Home';
 import { Login } from './screens/Login';
+import { SyncProvider } from './lib/sync/SyncProvider';
 import { Placeholder } from './screens/Placeholder';
 import { Settings } from './screens/Settings';
 
@@ -15,13 +16,18 @@ export default function App() {
 
   if (loading) return <div className="center muted">{t('loading')}</div>;
   if (!session) return <Login />;
-  if (route === 'capture') return <Capture />;
-
+  const userId = session.user.id;
   return (
-    <Shell route={route}>
-      {route === 'home' && <Home />}
-      {route === 'settings' && <Settings email={session.user.email ?? ''} />}
-      {(route === 'library' || route === 'inbox' || route === 'search') && <Placeholder />}
-    </Shell>
+    <SyncProvider key={userId} userId={userId}>
+      {route === 'capture' ? (
+        <Capture />
+      ) : (
+        <Shell route={route}>
+          {route === 'home' && <Home />}
+          {route === 'settings' && <Settings email={session.user.email ?? ''} />}
+          {(route === 'library' || route === 'inbox' || route === 'search') && <Placeholder />}
+        </Shell>
+      )}
+    </SyncProvider>
   );
 }
